@@ -51,6 +51,12 @@ doctype_js = {
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
+fixtures = [
+	{"dt": "Workflow", "filters": [["workflow_name", "=", "Performance Review Workflow"]]},
+	{"dt": "Role", "filters": [["role_name", "in", ["Company Admin", "Company Manager", "Company Employee"]]]},
+	{"dt": "Has Role", "filters": [["role", "in", ["Company Admin", "Company Manager"]]]}
+]
+
 # Svg Icons
 # ------------------
 # include app icons in desk
@@ -120,13 +126,44 @@ doctype_js = {
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
-#
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+permission_query_conditions = {
+	"Employee": "company_management.company_management.doctype.employee.employee.get_permission_query_conditions",
+	"Performance Review": "company_management.company_management.doctype.performance_review.performance_review.get_permission_query_conditions",
+}
+
+has_permission = {
+	"Employee": "company_management.company_management.doctype.employee.employee.has_permission",
+	"Performance Review": "company_management.company_management.doctype.performance_review.performance_review.has_permission",
+}
+
+# Logging configuration
+log_settings = [
+	{
+		"doctype": "Company",
+		"log_operations": ["create", "update", "delete"],
+		"exclude_fields": []
+	},
+	{
+		"doctype": "Department", 
+		"log_operations": ["create", "update", "delete"],
+		"exclude_fields": []
+	},
+	{
+		"doctype": "Employee",
+		"log_operations": ["create", "update", "delete"],
+		"exclude_fields": ["mobile_number", "address"]
+	},
+	{
+		"doctype": "Project",
+		"log_operations": ["create", "update", "delete"],
+		"exclude_fields": []
+	},
+	{
+		"doctype": "Performance Review",
+		"log_operations": ["create", "update", "delete", "submit", "cancel"],
+		"exclude_fields": []
+	}
+]
 
 # DocType Class
 # ---------------

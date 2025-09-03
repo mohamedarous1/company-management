@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.model.document import Document
+from company_management.company_management.utils.logging import log_doctype_operation, log_workflow_transition
 
 
 class Company(Document):
@@ -76,9 +77,14 @@ class Company(Document):
 		"""
 		self.statistics = html
 	
+	def on_create(self):
+		log_doctype_operation(self, "on_create")
+
 	def on_update(self):
 		"""Called after document is updated"""
 		self.update_statistics()
+		log_doctype_operation(self, "on_update")
+		log_workflow_transition(self, "on_update")
 	
 	def on_trash(self):
 		"""Called before document is deleted"""
@@ -89,3 +95,5 @@ class Company(Document):
 		
 		if departments > 0 or employees > 0 or projects > 0:
 			frappe.throw(f"Cannot delete company. It has {departments} departments, {employees} employees, and {projects} projects.")
+		
+		log_doctype_operation(self, "on_delete")

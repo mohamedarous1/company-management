@@ -1,188 +1,414 @@
-# Company Management
+# Company Management System
 
-A comprehensive Frappe app for managing company data, organizational structure, and project workflows.
+A comprehensive Frappe-based company management system with employee performance reviews, role-based access control, and RESTful APIs.
 
 ## Features
 
-### Core Data Models
+- **Data Models**: Company, Department, Employee, Project, Performance Review
+- **Workflow Management**: Employee performance review cycle with state transitions
+- **Role-Based Access Control**: Admin, Manager, and Employee roles with granular permissions
+- **RESTful APIs**: Full CRUD operations for all DocTypes
+- **Logging**: Comprehensive audit trail for all operations
+- **Unit & Integration Tests**: Complete test coverage
 
-1. **User Accounts**
-   - Username management
-   - Email address (Login ID)
-   - Role-based access (Admin, Manager, Employee)
-   - User validation and authentication
+## Setup Instructions
 
-2. **Company**
-   - Company name and code
-   - Auto-calculated statistics:
-     - Number of Departments
-     - Number of Employees
-     - Number of Projects
-   - Company details and contact information
+### Prerequisites
 
-3. **Department**
-   - Department name and description
-   - Company linkage
-   - Department head assignment
-   - Auto-calculated statistics:
-     - Number of Employees
-     - Number of Projects
+- Frappe Bench installed
+- PostgreSQL database
+- Python 3.8+
+- Node.js 14+
 
-4. **Employee**
-   - Employee name and contact details
-   - Company and Department linkage
-   - Designation/Position tracking
-   - Auto-calculated days employed
-   - Comprehensive employment summary
+### Installation
 
-5. **Project**
-   - Project name and description
-   - Company and Department linkage
-   - Start and end date tracking
-   - Multi-select employee assignment
-   - Project status management
-   - Team allocation percentages
+1. **Get the app**:
+   ```bash
+   bench get-app company_management
+   ```
 
-### Key Features
+2. **Install the app**:
+   ```bash
+   bench --site <site-name> install-app company_management
+   ```
 
-- **Auto-calculated Fields**: All statistics are automatically updated
-- **Data Validation**: Comprehensive validation for all fields
-- **Relationship Integrity**: Ensures data consistency across linked records
-- **User-friendly Interface**: Clean, responsive forms with real-time validation
-- **Role-based Access**: Different access levels for different user roles
+3. **Start the bench**:
+   ```bash
+   bench start
+   ```
 
-## Installation
+### PostgreSQL Configuration
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+1. **Create database**:
+   ```sql
+   CREATE DATABASE company_management;
+   CREATE USER company_user WITH PASSWORD 'your_password';
+   GRANT ALL PRIVILEGES ON DATABASE company_management TO company_user;
+   ```
 
-```bash
-cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch develop
-bench install-app company_management
-```
+2. **Update site config** (`sites/<site-name>/site_config.json`):
+   ```json
+   {
+     "db_name": "company_management",
+     "db_host": "localhost",
+     "db_port": 5432,
+     "db_username": "company_user",
+     "db_password": "your_password"
+   }
+   ```
 
-## Usage
+3. **Migrate database**:
+   ```bash
+   bench --site <site-name> migrate
+   ```
 
-### Getting Started
+## Sample Data Creation
 
-1. **Create a Company**: Start by creating a company record
-2. **Add Departments**: Create departments within the company
-3. **Add Employees**: Add employees and assign them to departments
-4. **Create Projects**: Set up projects and assign team members
-
-### Data Flow
-
-```
-Company → Departments → Employees
-    ↓
-Projects (with multi-employee assignment)
-```
-
-### Auto-calculated Fields
-
-- **Company Statistics**: Automatically counts departments, employees, and projects
-- **Department Statistics**: Automatically counts employees and projects
-- **Employee Days Employed**: Calculated from hire date to current date
-- **Project Team Size**: Counts assigned employees
-
-## Validation Rules
-
-### User Accounts
-- Username: Minimum 3 characters, alphanumeric and underscores only
-- Email: Valid email format required
-- Role: Must be Admin, Manager, or Employee
-
-### Company
-- Company Code: Uppercase letters and numbers only
-- Cannot be deleted if it has departments, employees, or projects
-
-### Department
-- Department Head must belong to the same company
-- Cannot be deleted if it has employees or projects
-
-### Employee
-- Email format validation
-- Mobile number validation
-- Department must belong to the same company
-- Days employed calculated from hire date
-
-### Project
-- End date cannot be before start date
-- Assigned employees must belong to the same company
-- Department must belong to the same company
-
-## Development
-
-### Project Structure
-
-```
-company_management/
-├── company_management/
-│   ├── doctype/
-│   │   ├── user_accounts/
-│   │   ├── company/
-│   │   ├── department/
-│   │   ├── employee/
-│   │   ├── project/
-│   │   └── project_employee/
-│   ├── utils/
-│   │   └── validations.py
-│   └── hooks.py
-├── README.md
-└── setup.py
-```
-
-### Contributing
-
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
-
-```bash
-cd apps/company_management
-pre-commit install
-```
-
-Pre-commit is configured to use the following tools for checking and formatting your code:
-
-- ruff
-- eslint
-- prettier
-- pyupgrade
-
-### CI
-
-This app can use GitHub Actions for CI. The following workflows are configured:
-
-- CI: Installs this app and runs unit tests on every push to `develop` branch.
-- Linters: Runs [Frappe Semgrep Rules](https://github.com/frappe/semgrep-rules) and [pip-audit](https://pypi.org/project/pip-audit/) on every pull request.
-
-### Customization
-
-The app is designed to be easily customizable:
-
-- Add new fields to existing DocTypes
-- Create custom validations in `utils/validations.py`
-- Extend JavaScript functionality in DocType-specific JS files
-- Add custom reports and dashboards
-
-## API Usage
-
-The app provides standard Frappe API endpoints for all DocTypes:
-
+### 1. Create Company
 ```python
-# Get all companies
-companies = frappe.get_all("Company")
-
-# Get employees by company
-employees = frappe.get_all("Employee", filters={"company": "Your Company"})
-
-# Get projects by department
-projects = frappe.get_all("Project", filters={"department": "IT Department"})
+# Via Frappe Console
+company = frappe.get_doc({
+    "doctype": "Company",
+    "company_name": "Acme Corporation",
+    "company_code": "ACME"
+}).insert()
 ```
+
+### 2. Create Department
+```python
+department = frappe.get_doc({
+    "doctype": "Department",
+    "department_name": "Engineering",
+    "company": company.name
+}).insert()
+```
+
+### 3. Create Employee
+```python
+employee = frappe.get_doc({
+    "doctype": "Employee",
+    "employee_name": "John Doe",
+    "email_address": "john.doe@acme.com",
+    "company": company.name,
+    "department": department.name,
+    "designation": "Senior Developer",
+    "mobile_number": "+1234567890",
+    "hired_on": "2023-01-15"
+}).insert()
+```
+
+### 4. Create Project
+```python
+project = frappe.get_doc({
+    "doctype": "Project",
+    "project_name": "Website Redesign",
+    "company": company.name,
+    "department": department.name,
+    "project_status": "Planning",
+    "start_date": "2024-01-01",
+    "end_date": "2024-06-30"
+}).insert()
+
+# Assign employee to project
+project.append("assigned_employees", {
+    "employee": employee.name,
+    "role_in_project": "Lead Developer",
+    "allocation_percentage": 100
+})
+project.save()
+```
+
+## API Usage Examples
+
+### Authentication
+
+All API requests require authentication. Use either:
+
+1. **API Key/Secret** (recommended for production):
+   ```bash
+   curl -H "Authorization: token <api_key>:<api_secret>" \
+        -H "Content-Type: application/json" \
+        <site-url>/api/resource/Company
+   ```
+
+2. **Session Cookie** (for development):
+   ```bash
+   # Login first to get session cookie
+   curl -c cookies.txt -d "usr=Administrator&pwd=admin" \
+        <site-url>/api/method/login
+   
+   # Use cookie in subsequent requests
+   curl -b cookies.txt -H "Content-Type: application/json" \
+        <site-url>/api/resource/Company
+   ```
+
+### Company Operations
+
+#### List Companies
+```bash
+curl -H "Authorization: token <api_key>:<api_secret>" \
+     <site-url>/api/resource/Company
+```
+
+#### Get Single Company
+```bash
+curl -H "Authorization: token <api_key>:<api_secret>" \
+     <site-url>/api/resource/Company/ACME-001
+```
+
+#### Create Company
+```bash
+curl -X POST \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "company_name": "New Corp",
+       "company_code": "NEW"
+     }' \
+     <site-url>/api/resource/Company
+```
+
+#### Update Company
+```bash
+curl -X PUT \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "company_name": "Updated Corp"
+     }' \
+     <site-url>/api/resource/Company/NEW-001
+```
+
+#### Delete Company
+```bash
+curl -X DELETE \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     <site-url>/api/resource/Company/NEW-001
+```
+
+### Employee Operations
+
+#### Create Employee
+```bash
+curl -X POST \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "employee_name": "Jane Smith",
+       "email_address": "jane.smith@acme.com",
+       "company": "ACME-001",
+       "department": "DEPT-001",
+       "designation": "Product Manager",
+       "mobile_number": "+1234567891",
+       "hired_on": "2023-06-01"
+     }' \
+     <site-url>/api/resource/Employee
+```
+
+#### List Employees
+```bash
+curl -H "Authorization: token <api_key>:<api_secret>" \
+     <site-url>/api/resource/Employee
+```
+
+#### Update Employee
+```bash
+curl -X PUT \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "designation": "Senior Product Manager"
+     }' \
+     <site-url>/api/resource/Employee/EMP-001
+```
+
+### Project Operations
+
+#### Create Project
+```bash
+curl -X POST \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "project_name": "Mobile App Development",
+       "company": "ACME-001",
+       "department": "DEPT-001",
+       "project_status": "Planning",
+       "start_date": "2024-02-01",
+       "end_date": "2024-08-31",
+       "assigned_employees": [
+         {
+           "employee": "EMP-001",
+           "role_in_project": "Project Manager",
+           "allocation_percentage": 50
+         }
+       ]
+     }' \
+     <site-url>/api/resource/Project
+```
+
+### Performance Review Operations
+
+#### Create Performance Review
+```bash
+curl -X POST \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "employee": "EMP-001",
+       "review_period_start": "2024-01-01",
+       "review_period_end": "2024-12-31",
+       "review_type": "Annual",
+       "goals": "Complete project deliverables on time",
+       "achievements": "Successfully delivered 3 major features"
+     }' \
+     <site-url>/api/resource/Performance Review
+```
+
+#### Submit for Approval
+```bash
+curl -X POST \
+     -H "Authorization: token <api_key>:<api_secret>" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "action": "Submit for Approval"
+     }' \
+     <site-url>/api/resource/Performance Review/PR-001
+```
+
+## Role-Based Access Control
+
+### Roles
+
+1. **Company Admin**: Full CRUD access to all entities
+2. **Company Manager**: CRUD on Department, Employee (limited), Projects, approve reviews
+3. **Company Employee**: View own profile, projects, submit self-performance data
+
+### Permission Matrix
+
+| DocType | Company Admin | Company Manager | Company Employee |
+|---------|---------------|-----------------|------------------|
+| Company | Full CRUD | Read Only | Read Only |
+| Department | Full CRUD | Full CRUD | Read Only |
+| Employee | Full CRUD | Department Only | Own Record Only |
+| Project | Full CRUD | Full CRUD | Read Only |
+| Performance Review | Full CRUD | Approve/Reject | Own Reviews Only |
+
+## Workflow States
+
+### Performance Review Workflow
+
+1. **Pending Review** → Employee creates review
+2. **Review Scheduled** → Review meeting scheduled
+3. **Feedback Provided** → Employee provides feedback
+4. **Under Approval** → Submitted for manager approval
+5. **Review Approved** → Manager approves
+6. **Review Rejected** → Manager rejects (can be updated)
+
+## Testing
+
+### Run Unit Tests
+```bash
+bench --site <site-name> run-tests --app company_management
+```
+
+### Run Specific Test
+```bash
+bench --site <site-name> run-tests --app company_management --module company_management.doctype.company.test_company
+```
+
+### Run API Tests
+```bash
+bench --site <site-name> run-tests --app company_management --module company_management.tests.test_api
+```
+
+## Logging
+
+The system automatically logs:
+- All CRUD operations on configured DocTypes
+- Workflow state transitions
+- User actions with timestamps
+- Field-level changes (excluding sensitive data)
+
+Logs are stored in Frappe's built-in logging system and can be viewed via:
+- Frappe Console
+- Log files in `logs/` directory
+- Database audit trail
+
+## Requirements Checklist
+
+### ✅ Completed Requirements
+
+1. **Data Models**
+   - [x] User Accounts DocType
+   - [x] Company DocType with auto-calculated statistics
+   - [x] Department DocType with auto-calculated statistics
+   - [x] Employee DocType with auto-calculated days employed
+   - [x] Project DocType with assigned employees
+   - [x] Performance Review DocType
+
+2. **Workflow**
+   - [x] Performance Review workflow with 6 states
+   - [x] State transitions with role-based permissions
+   - [x] Workflow actions (Schedule, Record Feedback, Submit, Approve, Reject)
+
+3. **Security & Permissions**
+   - [x] Role-based access control (Admin, Manager, Employee)
+   - [x] DocType-level permissions
+   - [x] Record-level permissions (custom has_permission methods)
+   - [x] Department-based access for managers
+   - [x] Self-access for employees
+
+4. **RESTful APIs**
+   - [x] GET /api/resource/{DocType} (list)
+   - [x] GET /api/resource/{DocType}/{id} (single)
+   - [x] POST /api/resource/{DocType} (create)
+   - [x] PUT /api/resource/{DocType}/{id} (update)
+   - [x] DELETE /api/resource/{DocType}/{id} (delete)
+   - [x] Input validation
+   - [x] Authentication required
+
+5. **Testing**
+   - [x] Unit tests for field validations
+   - [x] Unit tests for auto-calculations
+   - [x] Integration tests for API endpoints
+   - [x] Test coverage for all DocTypes
+
+6. **Logging (Bonus)**
+   - [x] CRUD operation logging
+   - [x] Workflow transition logging
+   - [x] Sensitive data exclusion
+   - [x] User action tracking
+
+7. **Documentation**
+   - [x] Setup instructions
+   - [x] PostgreSQL configuration
+   - [x] Sample data creation
+   - [x] API usage examples
+   - [x] Requirements checklist
+
+### 🔄 Pending Items
+
+- [ ] Production deployment guide
+- [ ] Performance optimization recommendations
+- [ ] Backup and recovery procedures
+- [ ] Monitoring and alerting setup
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests for new functionality
+5. Submit a pull request
 
 ## License
 
-MIT License
+This project is licensed under the MIT License - see the LICENSE file for details.
 
 ## Support
 
-For support and questions, please contact: mohamed.arous940@gmail.com
+For support and questions:
+- Create an issue in the repository
+- Check the Frappe documentation
+- Join the Frappe community forum

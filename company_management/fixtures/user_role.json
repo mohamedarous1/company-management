@@ -1,0 +1,18 @@
+[
+  {
+    "doctype": "Has Role",
+    "name": "Administrator-Company Admin",
+    "role": "Company Admin",
+    "parent": "Administrator",
+    "parenttype": "User",
+    "parentfield": "roles"
+  },
+  {
+    "doctype": "Has Role", 
+    "name": "Administrator-Company Manager",
+    "role": "Company Manager",
+    "parent": "Administrator",
+    "parenttype": "User",
+    "parentfield": "roles"
+  }
+]

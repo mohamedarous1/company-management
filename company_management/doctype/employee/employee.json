@@ -7,27 +7,29 @@
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
- "field_order": [
-  "employee_name",
-  "column_break_2",
-  "email_address",
-  "section_break_4",
-  "company",
-  "column_break_6",
-  "department",
-  "section_break_8",
-  "designation",
-  "column_break_10",
-  "mobile_number",
-  "section_break_12",
-  "address",
-  "section_break_14",
-  "employment_details",
-  "column_break_16",
-  "hired_on",
-  "column_break_18",
-  "days_employed"
- ],
+    "field_order": [
+     "employee_name",
+     "column_break_2",
+     "email_address",
+     "section_break_4",
+     "company",
+     "column_break_6",
+     "department",
+     "section_break_8",
+     "designation",
+     "column_break_10",
+     "mobile_number",
+     "section_break_12",
+     "address",
+     "section_break_14",
+     "user_id",
+     "section_break_16",
+     "employment_details",
+     "column_break_18",
+     "hired_on",
+     "column_break_20",
+     "days_employed"
+   ],
  "fields": [
   {
    "fieldname": "employee_name",
@@ -101,34 +103,46 @@
    "fieldtype": "Section Break",
    "label": "Contact Information"
   },
-  {
-   "fieldname": "address",
-   "fieldtype": "Text",
-   "label": "Address"
-  },
-  {
-   "fieldname": "section_break_14",
-   "fieldtype": "Section Break",
-   "label": "Employment Details"
-  },
+     {
+    "fieldname": "address",
+    "fieldtype": "Text",
+    "label": "Address"
+   },
+   {
+    "fieldname": "section_break_14",
+    "fieldtype": "Section Break",
+    "label": "User Account"
+   },
+   {
+    "fieldname": "user_id",
+    "fieldtype": "Link",
+    "label": "User ID",
+    "options": "User",
+    "unique": 1
+   },
+   {
+    "fieldname": "section_break_16",
+    "fieldtype": "Section Break",
+    "label": "Employment Details"
+   },
   {
    "fieldname": "employment_details",
    "fieldtype": "HTML",
    "label": "Employment Summary"
   },
-  {
-   "fieldname": "column_break_16",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "hired_on",
-   "fieldtype": "Date",
-   "label": "Hired On (optional, Date)"
-  },
-  {
-   "fieldname": "column_break_18",
-   "fieldtype": "Column Break"
-  },
+     {
+    "fieldname": "column_break_18",
+    "fieldtype": "Column Break"
+   },
+   {
+    "fieldname": "hired_on",
+    "fieldtype": "Date",
+    "label": "Hired On (optional, Date)"
+   },
+   {
+    "fieldname": "column_break_20",
+    "fieldtype": "Column Break"
+   },
   {
    "default": "0",
    "fieldname": "days_employed",
@@ -158,6 +172,34 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Company Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Company Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Company Employee"
   }
  ],
  "sort_field": "modified",

@@ -1,0 +1,26 @@
+[
+  {
+    "doctype": "Role",
+    "name": "Company Admin",
+    "role_name": "Company Admin",
+    "desk_access": 1,
+    "is_custom": 1,
+    "module": "Company Management"
+  },
+  {
+    "doctype": "Role", 
+    "name": "Company Manager",
+    "role_name": "Company Manager",
+    "desk_access": 1,
+    "is_custom": 1,
+    "module": "Company Management"
+  },
+  {
+    "doctype": "Role",
+    "name": "Company Employee",
+    "role_name": "Company Employee", 
+    "desk_access": 1,
+    "is_custom": 1,
+    "module": "Company Management"
+  }
+]

@@ -1,0 +1,63 @@
+[
+  {
+    "doctype": "Workflow",
+    "name": "Performance Review Workflow",
+    "workflow_name": "Performance Review Workflow",
+    "document_type": "Performance Review",
+    "workflow_state_field": "status",
+    "is_active": 1,
+    "override_status": 1,
+         "states": [
+       {"state": "Pending Review", "doc_status": 0, "allow_edit": "Company Employee"},
+       {"state": "Review Scheduled", "doc_status": 0, "allow_edit": "Company Employee"},
+       {"state": "Feedback Provided", "doc_status": 0, "allow_edit": "Company Employee"},
+       {"state": "Under Approval", "doc_status": 1, "allow_edit": "Company Manager"},
+       {"state": "Review Approved", "doc_status": 1, "allow_edit": "Company Manager", "is_optional_state": 1},
+       {"state": "Review Rejected", "doc_status": 1, "allow_edit": "Company Manager", "is_optional_state": 1}
+     ],
+         "transitions": [
+       {
+         "state": "Pending Review",
+         "action": "Schedule Review",
+         "next_state": "Review Scheduled",
+         "allowed": "Company Employee",
+         "allow_self_approval": 0
+       },
+       {
+         "state": "Review Scheduled",
+         "action": "Record Feedback",
+         "next_state": "Feedback Provided",
+         "allowed": "Company Employee",
+         "allow_self_approval": 0
+       },
+       {
+         "state": "Feedback Provided",
+         "action": "Submit for Approval",
+         "next_state": "Under Approval",
+         "allowed": "Company Employee",
+         "allow_self_approval": 0
+       },
+       {
+         "state": "Under Approval",
+         "action": "Approve",
+         "next_state": "Review Approved",
+         "allowed": "Company Manager",
+         "allow_self_approval": 0
+       },
+       {
+         "state": "Under Approval",
+         "action": "Reject",
+         "next_state": "Review Rejected",
+         "allowed": "Company Manager",
+         "allow_self_approval": 0
+       },
+       {
+         "state": "Review Rejected",
+         "action": "Update Feedback",
+         "next_state": "Feedback Provided",
+         "allowed": "Company Employee",
+         "allow_self_approval": 0
+       }
+     ]
+  }
+]
